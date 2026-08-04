@@ -1,7 +1,15 @@
 // Seeds a small demo dataset: one admin, one department head, two employees,
 // and a document in each key workflow state — enough to demo/screenshot the
 // full Activity Diagram (Chapter 3.3) end to end.
-require('dotenv').config();
+const path = require('path');
+const fs = require('fs');
+
+const envPath = path.resolve(__dirname, '../../.env');
+if (fs.existsSync(envPath)) {
+  require('dotenv').config({ path: envPath });
+} else {
+  require('dotenv').config();
+}
 const bcrypt = require('bcryptjs');
 const connectDB = require('../config/db');
 const User = require('../models/User');

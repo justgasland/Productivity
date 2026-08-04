@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
@@ -22,6 +23,20 @@ function createApp() {
   app.use('/api/documents', documentRoutes);
   app.use('/api/notifications', notificationRoutes);
   app.use('/api/uploads', uploadRoutes);
+
+  // Serve static assets in production
+  if (process.env.NODE_ENV === 'production') {
+    const distPath = path.join(__dirname, '../../frontend/dist');
+    app.use(express.static(distPath));
+
+    // Fallback for React Router SPA (client-side routing)
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api')) {
+        return next();
+      }
+      res.sendFile(path.join(distPath, 'index.html'));
+    });
+  }
 
   // Central error handler so async controller errors return clean JSON
   // instead of crashing the process.
